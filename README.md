@@ -1,6 +1,6 @@
 # The Drifter — PortMaster (ARM64 Native)
 
-Native **ARM64 Linux** PortMaster port of **The Drifter** (by Powerhoof, Unity `2020.3.49f1`, Mono) for 64-bit handhelds (tested on **Anbernic RG Vita PRO / ROCKNIX RK3576**, Mali-G52 OpenGL ES 3.2, 1920×1080 Wayland/Sway).
+Native **ARM64 Linux** PortMaster port of **The Drifter** (by Powerhoof, Unity `2020.3.49f1`, Mono) for 64-bit handhelds — tested on both **Anbernic RG Vita PRO** (ROCKNIX, RK3576 / Mali-G52, 1920×1080 16:9) and **R36S 2 GB** (ArchR, RK3326 / Mali-G31, 640×480 4:3).
 
 Runs natively on ARM64 via [wild1walker/portmaster-unity](https://github.com/wild1walker/portmaster-unity) (`ua_host` + `libil2cpp_mono.so` + ARM64 Unity 2020.3 Mono JIT + `HLSLcc` DX11→GLES3 shader translation + ASTC texture conversion) — **no Wine, no Box64, no Android OS**.
 
@@ -10,8 +10,13 @@ Runs natively on ARM64 via [wild1walker/portmaster-unity](https://github.com/wil
 
 ## Features
 
-- **Locked 60 FPS native ARM64 performance:** Runs at **59.4–60.6 FPS** (`~720 MiB` RSS, zero swap) on Anbernic RG Vita PRO (RK3576 / Mali-G52). Renders at `1280×720` (exact `4×` integer scale of the `320×180` pixel art, GPU-scaled to 1080p) so the 3-pass CRT post-processing effect holds a steady 60 FPS, with 520 textures converted to native Mali ASTC (`508 MB → 129 MB`).
-- **Fixed PostProcessing v2 orientation (`fix_ppv2_yflip.py`):** Removes 153 baked Direct3D 11 `#if UNITY_UV_STARTS_AT_TOP` Y-flips across 18 `Hidden/PostProcessing/*` shaders after `HLSLcc` translation so gameplay scenes render right-side up alongside subtitles and UI, with full CRT phosphor mask and scanlines intact.
+- **Smooth native ARM64 performance across 16:9 and 4:3 handhelds:**
+  - **Anbernic RG Vita PRO (RK3576 / Mali-G52, 1080p):** Locked **59.4–60.6 FPS** (`~720 MiB` RSS, zero swap) with 3-pass CRT enabled. On `>720p` displays, the launcher automatically caps render size to `1280×720` (exact `4×` integer scale of the `320×180` pixel art, GPU-scaled to 1080p).
+  - **R36S 2 GB (RK3326 / Mali-G31, 640×480 4:3):** **59.9–60.0 FPS** in normal scenes (`47–51 FPS` during 1080p VP8 intro video decode, `~520 MiB` PSS / `~695 MiB` RSS, zero swap). Renders natively at `640×480` (with 40 px top/bottom letterbox for the game's `16:10` minimum aspect ratio; the game automatically disables the CRT shader below 540p).
+  - 520 textures converted to native Mali ASTC (`508 MB → 129 MB`).
+- **Fixed PostProcessing v2 orientation & 4:3 mobile warning spam:**
+  - `fix_ppv2_yflip.py` removes 153 baked Direct3D 11 `#if UNITY_UV_STARTS_AT_TOP` Y-flips across 18 `Hidden/PostProcessing/*` shaders after `HLSLcc` translation so gameplay renders right-side up alongside subtitles and UI, with full CRT phosphor mask and scanlines intact.
+  - `DrifterPatcher --postprocess` silences `PostProcessLayer.OnPreCull()`'s per-frame non-fullscreen viewport `Debug.LogWarning` on mobile tile GPUs (`SystemInfo.usesLoadStoreActions`), eliminating continuous stack-trace GC hitches and megabytes of SD-card log spam on 4:3 letterboxed displays.
 - **Full native gamepad support (`InControl` Android + handheld controller lock):** Patches `InControl.Utility.GetPlatformName()` in `InControl.dll` so `InControl` loads its native Android profile (`Xbox360AndroidUnityProfile`) instead of Windows button indices, locks `SystemInput.m_forceController = true` (preventing stray touch/pointer coordinates from kicking the game into mouse mode with a stuck cursor), and keeps `QuestMenuManager` gamepad focus active so every menu auto-selects its first button immediately. Every control — **Left Stick (Walk)**, **Right Stick (Look / Aim hotspots)**, **RT (Interact)**, **LT (Inventory Wheel)**, **Start (Menu)**, **Select (Skip Cutscene)**, and **D-Pad** — works seamlessly.
 - **Offline Steamworks bypass (`DrifterPatcher`):** Neutralizes `SystemSteam` (`Enabled`, `Initialized`, `IsSteamDeck`, `GetStartupLanguage`, `Awake` `SteamAPI.Init()`) so the game boots cleanly offline without Steam and with zero exceptions.
 - **Full audio & video support:** Native Vorbis/PCM voice acting and music via PipeWire/PulseAudio, plus VP8 intro video decoding.
@@ -21,8 +26,8 @@ Runs natively on ARM64 via [wild1walker/portmaster-unity](https://github.com/wil
 ## Requirements
 
 ### Handheld
-- 64-bit ARM (`aarch64`) Linux handheld with **PortMaster** and **OpenGL ES 3.0+** (e.g., ROCKNIX on Anbernic RG Vita PRO / RK3576).
-- At least **1.5 GiB RAM** recommended (~720 MiB used in game) and ~850 MB free storage.
+- 64-bit ARM (`aarch64`) Linux handheld with **PortMaster** and **OpenGL ES 3.0+** (tested on **ROCKNIX** / RG Vita PRO and **ArchR** / R36S; works with external SD / symlinked ports).
+- At least **1.5–2 GiB RAM** recommended (`~520 MiB` PSS / `~700 MiB` RSS in game; 1 GiB devices require zram/swap) and ~850 MB free storage.
 
 ### Build PC (Linux x86_64 or arm64)
 - Your legally owned **Windows GOG** copy of *The Drifter* (`setup_the_drifter_*.exe` or extracted game folder; built with Unity `2020.3.49f1`, tested on v1.1.5 build `90125`).
@@ -67,7 +72,7 @@ What `build.sh` does automatically:
 2. Creates a local Python `.venv` with `UnityPy` + `lz4` (if not already installed), downloads UnityPy's `lzma.tpk` class database (verified by SHA-256), and fetches the official Unity `2020.3.49f1` Android ARM64 player (~9 MB) directly from Unity's public CDN.
 3. Uses `prebuilt/arm64/` (or compiles `ua_host`, `libil2cpp_mono.so`, and `unity-2020.3-mbe` Mono in Docker).
 4. Converts DX11 shaders to OpenGL ES 3.00 and textures to Mali ASTC via `pmu convert`.
-5. Patches PostProcessing v2 vertical UV flips (`tools/fix_ppv2_yflip.py`), patches `Assembly-CSharp.dll` (Steamworks bypass) and `InControl.dll` (Android platform detection) via `DrifterPatcher`, and packs `scratch.apk`.
+5. Patches PostProcessing v2 vertical UV flips (`tools/fix_ppv2_yflip.py`), patches `Assembly-CSharp.dll` (Steamworks bypass + handheld controller lock), `InControl.dll` (Android platform detection), and `Unity.Postprocessing.Runtime.dll` (4:3 mobile viewport warning fix) via `DrifterPatcher`, and packs `scratch.apk`.
 6. Outputs the ready-to-copy PortMaster package in `out/portmaster/`.
 
 ### 3. Install on your handheld
@@ -108,7 +113,7 @@ The Drifter uses its native gamepad layout (`Xbox360AndroidUnityProfile`):
 - **Saves & settings:** Stored under `ports/the-drifter/data/` (`shared_prefs/` and `files/`).
 - **Logs:** Last run log is written to `ports/the-drifter/log.txt`.
 - **Configuration (`ports/the-drifter/port.env`):**
-  - `UA_RENDER_SIZE=1280x720` — render resolution (exact 4× scale of the 320×180 pixel art; keeps 3-pass CRT at locked 60 FPS on Mali-G52). Set `1920x1080` on faster GPUs if desired.
+  - `UA_RENDER_SIZE` — commented out by default; `The Drifter.sh` automatically sets `1280x720` on displays taller than `720p` (exact `4×` scale of `320×180` pixel art so 3-pass CRT holds 60 FPS on 1080p devices) and renders natively on `720p`/`480p` displays. Uncomment to force a specific size (e.g., `1920x1080` on faster GPUs).
   - `UA_PAD_NAME="Microsoft X-Box 360 pad"` — matches `InControl`'s `Xbox360AndroidUnityProfile`.
   - `UA_TOUCH=0` — touchscreen off by default so accidental taps don't move `Input.mousePosition` (set `1` to enable).
   - `UA_FPS=0` — set to `1` or `10` to log FPS/memory telemetry to `log.txt`.

@@ -22,7 +22,7 @@ if [ -n "$SYMLINKS" ]; then
 fi
 
 echo "==> Checking portmaster/ contains no copyrighted game or Unity files..."
-BAD=$(find "$PM" -type f \( -name "*.exe" -o -name "*.apk" -o -name "*.assets" -o -name "*.resource" -o -name "libunity.so" -o -name "libmain.so" -o -name "Assembly-CSharp.dll" -o -name "InControl.dll" -o -name "goggame-*.info" \))
+BAD=$(find "$PM" -type f \( -name "*.exe" -o -name "*.apk" -o -name "*.assets" -o -name "*.resource" -o -name "libunity.so" -o -name "libmain.so" -o -name "Assembly-CSharp.dll" -o -name "InControl.dll" -o -name "Unity.Postprocessing.Runtime.dll" -o -name "goggame-*.info" \))
 if [ -n "$BAD" ]; then
   echo "FAIL: copyrighted files found in portmaster/:"
   echo "$BAD"

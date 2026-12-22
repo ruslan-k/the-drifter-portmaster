@@ -192,14 +192,21 @@ done
 # Fix baked D3D11 UNITY_UV_STARTS_AT_TOP Y-flips in Hidden/PostProcessing/* shaders
 "$PY_BIN" "$ROOT/tools/fix_ppv2_yflip.py" "$WORK/staged_data/sharedassets1.assets"
 
-# Patch Assembly-CSharp.dll (offline Steamworks bypass) & InControl.dll (Android platform detection)
-rm -f "$WORK/staged_data/Managed/Assembly-CSharp.dll" "$WORK/staged_data/Managed/InControl.dll"
+# Patch Assembly-CSharp.dll (offline Steamworks bypass + handheld controller lock),
+# InControl.dll (Android platform detection), and Unity.Postprocessing.Runtime.dll
+# (silence per-frame letterboxed-viewport warning spam on 4:3 mobile GPUs)
+rm -f "$WORK/staged_data/Managed/Assembly-CSharp.dll" \
+      "$WORK/staged_data/Managed/InControl.dll" \
+      "$WORK/staged_data/Managed/Unity.Postprocessing.Runtime.dll"
 "$DOTNET" "$PATCHER_DLL" \
   "$DATA_DIR/Managed/Assembly-CSharp.dll" \
   "$WORK/staged_data/Managed/Assembly-CSharp.dll"
 "$DOTNET" "$PATCHER_DLL" --incontrol \
   "$DATA_DIR/Managed/InControl.dll" \
   "$WORK/staged_data/Managed/InControl.dll"
+"$DOTNET" "$PATCHER_DLL" --postprocess \
+  "$DATA_DIR/Managed/Unity.Postprocessing.Runtime.dll" \
+  "$WORK/staged_data/Managed/Unity.Postprocessing.Runtime.dll"
 
 echo "==> Packing Android ARM64 APK..."
 rm -rf "$WORK/android"
