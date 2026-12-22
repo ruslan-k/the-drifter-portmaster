@@ -32,7 +32,7 @@ Runs natively on ARM64 via [wild1walker/portmaster-unity](https://github.com/wil
 ### Build PC (Linux x86_64 or arm64)
 - Your legally owned **Windows GOG** copy of *The Drifter* (`setup_the_drifter_*.exe` or extracted game folder; built with Unity `2020.3.49f1`, tested on v1.1.5 build `90125`).
 - Tools: `.NET 8 SDK`, `Rust / cargo`, `gcc` / `g++`, `python3` (with `venv`), `git`, `curl`, and `innoextract` (if unpacking `.exe` installers directly).
-- **Optional (fast path):** Download `The-Drifter-PortMaster-Runtime-v0.1.0.zip` (open-source ARM64 `ua_host`, `libil2cpp.so`, and Unity 2020.3 Mono — zero Unity or game files) from [GitHub Releases](https://github.com/ruslan-k/the-drifter-portmaster/releases) and extract it to `prebuilt/arm64/` to skip building the ARM64 runtime in Docker.
+- **Optional (fast path):** Download `The-Drifter-PortMaster-Runtime-v0.2.0.zip` (open-source ARM64 `ua_host`, `libil2cpp.so`, and Unity 2020.3 Mono — zero Unity or game files) from [GitHub Releases](https://github.com/ruslan-k/the-drifter-portmaster/releases/latest) and extract it to `prebuilt/arm64/` to skip building the ARM64 runtime in Docker.
 - **Full from-source path:** `docker` with `linux/arm64` support (e.g. `qemu-aarch64` binfmt on x86_64, or native on arm64).
 
 ---
@@ -46,11 +46,11 @@ git clone https://github.com/ruslan-k/the-drifter-portmaster.git
 cd the-drifter-portmaster
 ```
 
-*(Optional, recommended to skip Docker compilation)* Download `The-Drifter-PortMaster-Runtime-v0.1.0.zip` from Releases and unpack into `prebuilt/arm64/`:
+*(Optional, recommended to skip Docker compilation)* Download `The-Drifter-PortMaster-Runtime-v0.2.0.zip` from [Releases](https://github.com/ruslan-k/the-drifter-portmaster/releases/latest) and unpack into `prebuilt/arm64/`:
 
 ```bash
 mkdir -p prebuilt/arm64
-unzip The-Drifter-PortMaster-Runtime-v0.1.0.zip -d prebuilt/arm64
+unzip The-Drifter-PortMaster-Runtime-v0.2.0.zip -d prebuilt/arm64
 ```
 
 ### 2. Build the PortMaster package from your GOG copy
@@ -131,7 +131,7 @@ The Drifter uses its native gamepad layout (`Xbox360AndroidUnityProfile`):
 │       ├── port.env                # ua_host runtime configuration
 │       └── port.json               # PortMaster metadata
 ├── tools/
-│   ├── DrifterPatcher/             # Mono.Cecil patcher (SystemSteam bypass & InControl Android fix)
+│   ├── DrifterPatcher/             # Mono.Cecil patcher (Steamworks bypass, controller lock, InControl Android, 4:3 PostProcess fix)
 │   ├── fix_ppv2_yflip.py           # Fixes D3D11->GLES3 PostProcessing v2 vertical UV flips
 │   └── verify_portmaster.sh        # Repo & PortMaster sanity checker
 ├── LICENSE                         # MIT
