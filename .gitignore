@@ -1,0 +1,42 @@
+# Game files and build artifacts (never commit copyrighted game or Unity files)
+/src_win/
+/gamedata/
+/work/
+/deploy/
+/out/
+/prebuilt/
+/vendor/
+/.mono64/
+/.venv/
+/.tools/
+
+# .NET & Python build outputs
+**/bin/
+**/obj/
+*.user
+*.suo
+__pycache__/
+*.pyc
+
+# Copyrighted binaries and archives
+*.exe
+*.apk
+*.obb
+*.assets
+*.assets.resS
+*.resource
+goggame-*.info
+goggame-*.hashdb
+libunity.so
+libmain.so
+Assembly-CSharp.dll
+InControl.dll
+UnityPlayer.dll
+steam_api64.dll
+*.zip
+
+# Logs and temporary files
+*.log
+*.tmp
+*.png
+.DS_Store

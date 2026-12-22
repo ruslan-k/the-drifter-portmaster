@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "name": "the-drifter.zip",
+  "items": [
+    "The Drifter.sh",
+    "the-drifter/"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "The Drifter",
+    "porter": [
+      "ruslan-k"
+    ],
+    "desc": "A pulp adventure thriller by Powerhoof. Runs natively on ARM64 Linux via portmaster-unity.",
+    "desc_md": null,
+    "inst": "Requires your own legally owned Windows GOG copy of The Drifter (Unity 2020.3.49f1).",
+    "inst_md": null,
+    "genres": [
+      "adventure"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": false,
+    "runtime": [],
+    "store": [
+      {
+        "name": "GOG",
+        "gameurl": "https://www.gog.com/en/game/the_drifter",
+        "developerurl": "https://www.powerhoof.com/"
+      }
+    ],
+    "availability": "paid",
+    "reqs": [
+      "!armhf"
+    ],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": ""
+  }
+}
