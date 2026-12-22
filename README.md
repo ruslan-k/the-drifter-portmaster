@@ -12,9 +12,9 @@ Runs natively on ARM64 via [wild1walker/portmaster-unity](https://github.com/wil
 
 - **Locked 60 FPS native ARM64 performance:** Runs at **59.4–60.6 FPS** (`~720 MiB` RSS, zero swap) on Anbernic RG Vita PRO (RK3576 / Mali-G52). Renders at `1280×720` (exact `4×` integer scale of the `320×180` pixel art, GPU-scaled to 1080p) so the 3-pass CRT post-processing effect holds a steady 60 FPS, with 520 textures converted to native Mali ASTC (`508 MB → 129 MB`).
 - **Fixed PostProcessing v2 orientation (`fix_ppv2_yflip.py`):** Removes 153 baked Direct3D 11 `#if UNITY_UV_STARTS_AT_TOP` Y-flips across 18 `Hidden/PostProcessing/*` shaders after `HLSLcc` translation so gameplay scenes render right-side up alongside subtitles and UI, with full CRT phosphor mask and scanlines intact.
-- **Full native gamepad support (`InControl` Android patch):** Patches `InControl.Utility.GetPlatformName()` in the Windows build's `InControl.dll` (which hardcodes `GetWindowsVersion()` under `#if UNITY_STANDALONE_WIN`) so `InControl` loads its native Android profile (`Xbox360AndroidUnityProfile`) instead of Windows button indices. Every control — including **RT (Interact)**, **LT (Inventory Wheel)**, **Start (Menu)**, **Select (Skip Cutscene)**, **D-Pad**, and **both sticks** — maps accurately.
+- **Full native gamepad support (`InControl` Android + handheld controller lock):** Patches `InControl.Utility.GetPlatformName()` in `InControl.dll` so `InControl` loads its native Android profile (`Xbox360AndroidUnityProfile`) instead of Windows button indices, locks `SystemInput.m_forceController = true` (preventing stray touch/pointer coordinates from kicking the game into mouse mode with a stuck cursor), and keeps `QuestMenuManager` gamepad focus active so every menu auto-selects its first button immediately. Every control — **Left Stick (Walk)**, **Right Stick (Look / Aim hotspots)**, **RT (Interact)**, **LT (Inventory Wheel)**, **Start (Menu)**, **Select (Skip Cutscene)**, and **D-Pad** — works seamlessly.
 - **Offline Steamworks bypass (`DrifterPatcher`):** Neutralizes `SystemSteam` (`Enabled`, `Initialized`, `IsSteamDeck`, `GetStartupLanguage`, `Awake` `SteamAPI.Init()`) so the game boots cleanly offline without Steam and with zero exceptions.
-- **Touchscreen & full audio/video support:** Touchscreen enabled alongside gamepad (`UA_TOUCH=1`), native Vorbis/PCM voice acting and music via PipeWire/PulseAudio, and VP8 intro video decoding.
+- **Full audio & video support:** Native Vorbis/PCM voice acting and music via PipeWire/PulseAudio, plus VP8 intro video decoding.
 
 ---
 
@@ -100,7 +100,6 @@ The Drifter uses its native gamepad layout (`Xbox360AndroidUnityProfile`):
 | **Start** | Pause / Menu |
 | **Select** | Skip Cutscene / Menu Back |
 | **Select + Start** | Quit to EmulationStation (PortMaster hotkey) |
-| **Touchscreen** | Direct tap support |
 
 ---
 
@@ -111,7 +110,7 @@ The Drifter uses its native gamepad layout (`Xbox360AndroidUnityProfile`):
 - **Configuration (`ports/the-drifter/port.env`):**
   - `UA_RENDER_SIZE=1280x720` — render resolution (exact 4× scale of the 320×180 pixel art; keeps 3-pass CRT at locked 60 FPS on Mali-G52). Set `1920x1080` on faster GPUs if desired.
   - `UA_PAD_NAME="Microsoft X-Box 360 pad"` — matches `InControl`'s `Xbox360AndroidUnityProfile`.
-  - `UA_TOUCH=1` — enable/disable touchscreen input (`0` to disable).
+  - `UA_TOUCH=0` — touchscreen off by default so accidental taps don't move `Input.mousePosition` (set `1` to enable).
   - `UA_FPS=0` — set to `1` or `10` to log FPS/memory telemetry to `log.txt`.
 
 ---

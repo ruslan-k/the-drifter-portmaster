@@ -67,6 +67,64 @@ class Program
         awake.Body.ExceptionHandlers.Clear();
         Console.WriteLine("[DrifterPatcher] Patched SystemSteam.Awake() (singleton kept, SteamAPI.Init skipped)");
 
+        // 7. Lock handheld controller mode in SystemInput.Start() (m_forceController = true)
+        //    Prevents stray touch/pointer coordinates from kicking the game into mouse mode
+        //    (which shows a stuck crosshair cursor and disables Left Stick walk & RT interact).
+        var si = mod.Types.FirstOrDefault(t => t.Name == "SystemInput");
+        if (si != null)
+        {
+            var fcField = si.Fields.FirstOrDefault(f => f.Name == "m_forceController");
+            var siStart = si.Methods.FirstOrDefault(m => m.Name == "Start" && m.HasBody);
+            if (fcField != null && siStart != null)
+            {
+                var siIl = siStart.Body.GetILProcessor();
+                var first = siStart.Body.Instructions[0];
+                siIl.InsertBefore(first, siIl.Create(OpCodes.Ldarg_0));
+                siIl.InsertBefore(first, siIl.Create(OpCodes.Ldc_I4_1));
+                siIl.InsertBefore(first, siIl.Create(OpCodes.Stfld, fcField));
+                Console.WriteLine("[DrifterPatcher] Patched SystemInput.Start() -> m_forceController = true");
+            }
+        }
+
+        // 8. Keep GUI gamepad/keyboard navigation active in QuestMenuManager
+        //    - Set m_kbActive = true in QuestMenuManager.Awake() so menus (Title, Pause, Options,
+        //      Save/Load) auto-focus their first clickable button immediately on open.
+        //    - Prevent mouse-position delta in QuestMenuManager.UpdateKb() from clearing m_kbActive
+        //      and relinquishing menu focus.
+        var qmm = mod.Types.FirstOrDefault(t => t.Name == "QuestMenuManager");
+        if (qmm != null)
+        {
+            var kbActiveField = qmm.Fields.FirstOrDefault(f => f.Name == "m_kbActive");
+            var qmmAwake = qmm.Methods.FirstOrDefault(m => m.Name == "Awake" && m.HasBody);
+            if (kbActiveField != null && qmmAwake != null)
+            {
+                var qIl = qmmAwake.Body.GetILProcessor();
+                var first = qmmAwake.Body.Instructions[0];
+                qIl.InsertBefore(first, qIl.Create(OpCodes.Ldarg_0));
+                qIl.InsertBefore(first, qIl.Create(OpCodes.Ldc_I4_1));
+                qIl.InsertBefore(first, qIl.Create(OpCodes.Stfld, kbActiveField));
+                Console.WriteLine("[DrifterPatcher] Patched QuestMenuManager.Awake() -> m_kbActive = true");
+            }
+
+            var updateKb = qmm.Methods.FirstOrDefault(m => m.Name == "UpdateKb" && m.HasBody);
+            if (kbActiveField != null && updateKb != null)
+            {
+                int patchedStores = 0;
+                for (int i = 1; i < updateKb.Body.Instructions.Count; i++)
+                {
+                    var ins = updateKb.Body.Instructions[i];
+                    var prev = updateKb.Body.Instructions[i - 1];
+                    if (ins.OpCode == OpCodes.Stfld && ins.Operand is FieldReference fr && fr.Name == "m_kbActive" &&
+                        prev.OpCode == OpCodes.Ldc_I4_0)
+                    {
+                        prev.OpCode = OpCodes.Ldc_I4_1;
+                        patchedStores++;
+                    }
+                }
+                Console.WriteLine($"[DrifterPatcher] Patched QuestMenuManager.UpdateKb() ({patchedStores} mouse-relinquish store(s) neutralized)");
+            }
+        }
+
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
         asm.Write(outPath);
         Console.WriteLine($"[DrifterPatcher] Wrote {outPath}");

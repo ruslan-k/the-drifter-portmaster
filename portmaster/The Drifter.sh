@@ -48,7 +48,7 @@ export UA_GLES_POOL=1
 export UA_PRESENT_SYNC=end
 export UA_RENDER_SIZE="${UA_RENDER_SIZE:-1280x720}"
 export UA_PAD_NAME="${UA_PAD_NAME:-Microsoft X-Box 360 pad}"
-export UA_TOUCH="${UA_TOUCH:-1}"
+export UA_TOUCH="${UA_TOUCH:-0}"
 
 [ -f "$GAMEDIR/port.env" ] && source "$GAMEDIR/port.env"
 
